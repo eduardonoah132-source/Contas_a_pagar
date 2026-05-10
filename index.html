@@ -1,0 +1,583 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rende Mais – Contas a Pagar</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&family=Playfair+Display:wght@600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f4f6f8;--bg2:#ffffff;--bg3:#f8fafc;
+  --border:#e2e8f0;--border2:#cbd5e1;
+  --text:#0f172a;--muted:#64748b;
+  --accent:#0f172a;--accent2:#3b82f6;
+  --green:#10b981;--red:#ef4444;--amber:#f59e0b;--blue:#3b82f6;
+  --sidebar-w:260px;--radius:14px;--radius-sm:8px;
+}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);display:flex;min-height:100vh;overflow-x:hidden}
+
+/* SIDEBAR */
+.sidebar{width:var(--sidebar-w);background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;height:100vh;top:0;left:0;z-index:100;padding:0 0 1.5rem}
+.sidebar-logo{padding:1.75rem 1.5rem 1.25rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px}
+.logo-icon{width:36px;height:36px;background:var(--accent);color:#fff;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-name{font-family:'Playfair Display',serif;font-size:1.4rem;font-weight:600;letter-spacing:-0.3px;color:var(--accent)}
+.sidebar-user{display:flex;align-items:center;gap:12px;padding:1.25rem 1.5rem;margin:1rem 1rem 0.5rem;background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:background .2s}
+.sidebar-user:hover{background:#f1f5f9}
+.avatar{width:38px;height:38px;background:var(--accent2);color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:600;flex-shrink:0}
+.user-info .name{font-size:14px;font-weight:600;color:var(--text)}
+.user-info .role{font-size:11px;color:var(--muted)}
+.sidebar-nav{flex:1;padding:.5rem 1rem;margin-top:.5rem}
+.nav-section-label{font-size:10px;font-weight:700;letter-spacing:1.2px;color:var(--muted);text-transform:uppercase;padding:.75rem .5rem .4rem}
+.nav-item{display:flex;align-items:center;gap:10px;padding:.65rem .75rem;border-radius:var(--radius-sm);cursor:pointer;font-size:14px;font-weight:500;color:var(--muted);transition:all .18s;margin-bottom:2px;text-decoration:none}
+.nav-item:hover{background:var(--bg3);color:var(--text)}
+.nav-item.active{background:#eff6ff;color:var(--accent2);font-weight:600}
+.nav-item .icon{width:18px;height:18px;flex-shrink:0;opacity:.8}
+.nav-item.active .icon{opacity:1}
+.sidebar-bottom{padding:0 1rem;border-top:1px solid var(--border);padding-top:1rem}
+
+/* MAIN */
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;min-height:100vh}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 2rem;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:50}
+.topbar-left .greeting{font-size:1.6rem;font-family:'Playfair Display',serif;font-weight:600;letter-spacing:-.5px;color:var(--accent)}
+.topbar-left .date{font-size:13px;color:var(--muted);margin-top:2px}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.search-box{display:flex;align-items:center;gap:8px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .85rem;width:220px;transition:border-color .2s,background .2s}
+.search-box:focus-within{border-color:var(--accent2);background:var(--bg2)}
+.search-box input{background:none;border:none;outline:none;color:var(--text);font-family:inherit;font-size:13px;width:100%}
+.search-box input::placeholder{color:var(--muted)}
+.icon-btn{width:38px;height:38px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;color:var(--muted);cursor:pointer;transition:all .18s;position:relative}
+.icon-btn:hover{border-color:var(--border2);background:var(--bg3);color:var(--text)}
+.notif-dot{position:absolute;top:6px;right:6px;width:7px;height:7px;background:var(--red);border-radius:50%;border:1.5px solid var(--bg2)}
+
+/* PAGE */
+.page{padding:2rem;flex:1}
+.page-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1.75rem}
+.page-title{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:600;letter-spacing:-.4px;color:var(--accent)}
+.page-subtitle{font-size:13px;color:var(--muted);margin-top:4px}
+.btn-primary{display:inline-flex;align-items:center;gap:8px;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:.65rem 1.1rem;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer;transition:all .18s}
+.btn-primary:hover{background:#1e293b;transform:translateY(-1px)}
+.btn-primary svg{width:16px;height:16px}
+
+/* SUMMARY CARDS */
+.summary-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.75rem}
+.sum-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem;position:relative;overflow:hidden;transition:box-shadow .2s,transform .2s}
+.sum-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.sum-card .card-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:.85rem}
+.sum-card .card-label{font-size:12px;font-weight:600;letter-spacing:.4px;text-transform:uppercase;color:var(--muted);margin-bottom:.3rem}
+.sum-card .card-value{font-size:1.55rem;font-weight:600;letter-spacing:-.5px;color:var(--text)}
+.sum-card .card-sub{font-size:12px;color:var(--muted);margin-top:.3rem}
+.sum-card .card-accent{position:absolute;bottom:0;left:0;right:0;height:3px}
+
+.card-total .card-icon{background:#eff6ff}
+.card-total .card-accent{background:var(--blue)}
+.card-vencida .card-icon{background:#fef2f2}
+.card-vencida .card-accent{background:var(--red)}
+.card-vencer .card-icon{background:#fffbeb}
+.card-vencer .card-accent{background:var(--amber)}
+.card-paga .card-icon{background:#f0fdf4}
+.card-paga .card-accent{background:var(--green)}
+
+/* FILTERS BAR */
+.filters-bar{display:flex;align-items:center;gap:10px;margin-bottom:1.25rem;flex-wrap:wrap}
+.filter-search{display:flex;align-items:center;gap:8px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .85rem;width:260px;transition:border-color .2s}
+.filter-search:focus-within{border-color:var(--accent2)}
+.filter-search input{background:none;border:none;outline:none;color:var(--text);font-family:inherit;font-size:13px;width:100%}
+.filter-search input::placeholder{color:var(--muted)}
+.filter-select{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .85rem;font-family:inherit;font-size:13px;color:var(--text);cursor:pointer;outline:none;transition:border-color .2s}
+.filter-select:focus{border-color:var(--accent2)}
+.filters-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.btn-ghost{display:inline-flex;align-items:center;gap:6px;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.5rem .85rem;font-family:inherit;font-size:13px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .18s}
+.btn-ghost:hover{border-color:var(--border2);color:var(--text);background:var(--bg3)}
+.btn-ghost svg{width:14px;height:14px}
+
+/* CONTA LIST */
+.contas-table{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.ct-header{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 120px;padding:.85rem 1.25rem;border-bottom:1px solid var(--border);background:var(--bg3)}
+.ct-col{font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.ct-row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 120px;padding:1rem 1.25rem;border-bottom:1px solid var(--border);align-items:center;transition:background .15s;cursor:default}
+.ct-row:last-child{border-bottom:none}
+.ct-row:hover{background:var(--bg3)}
+.ct-nome{display:flex;align-items:center;gap:10px}
+.ct-icon{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:16px}
+.ct-nome-text .primary{font-size:14px;font-weight:600;color:var(--text)}
+.ct-nome-text .secondary{font-size:12px;color:var(--muted);margin-top:1px}
+.ct-cell{font-size:14px;color:var(--text)}
+.ct-valor{font-weight:600;font-size:14px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:.3rem .65rem;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.3px}
+.badge-dot{width:6px;height:6px;border-radius:50%}
+.badge-vencida{background:#fef2f2;color:#b91c1c}
+.badge-vencida .badge-dot{background:#ef4444}
+.badge-pendente{background:#fffbeb;color:#92400e}
+.badge-pendente .badge-dot{background:#f59e0b}
+.badge-paga{background:#f0fdf4;color:#166534}
+.badge-paga .badge-dot{background:#10b981}
+.badge-agendada{background:#eff6ff;color:#1d4ed8}
+.badge-agendada .badge-dot{background:#3b82f6}
+.ct-actions{display:flex;align-items:center;gap:6px}
+.act-btn{width:30px;height:30px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s}
+.act-btn:hover{background:var(--bg3);border-color:var(--border2);color:var(--text)}
+.act-btn.pay:hover{background:#f0fdf4;border-color:#bbf7d0;color:var(--green)}
+.act-btn.del:hover{background:#fef2f2;border-color:#fecaca;color:var(--red)}
+.act-btn svg{width:13px;height:13px}
+.empty-state{padding:3rem 2rem;text-align:center;color:var(--muted)}
+.empty-state svg{width:48px;height:48px;margin:0 auto 1rem;opacity:.35;display:block}
+.empty-state p{font-size:14px}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:200;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:all}
+.modal{background:var(--bg2);border-radius:var(--radius);width:480px;max-width:calc(100vw - 2rem);box-shadow:0 24px 64px rgba(0,0,0,.18);transform:translateY(16px) scale(.98);transition:transform .2s;overflow:hidden}
+.modal-overlay.open .modal{transform:translateY(0) scale(1)}
+.modal-header{display:flex;align-items:center;justify-content:space-between;padding:1.25rem 1.5rem;border-bottom:1px solid var(--border)}
+.modal-title{font-family:'Playfair Display',serif;font-size:1.2rem;font-weight:600;color:var(--accent)}
+.modal-close{width:32px;height:32px;border-radius:var(--radius-sm);border:1px solid var(--border);background:none;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--muted);transition:all .15s}
+.modal-close:hover{background:var(--bg3);color:var(--text)}
+.modal-close svg{width:14px;height:14px}
+.modal-body{padding:1.5rem}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.form-group{display:flex;flex-direction:column;gap:.4rem}
+.form-group.full{grid-column:1/-1}
+.form-label{font-size:12px;font-weight:600;letter-spacing:.3px;color:var(--muted)}
+.form-input{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:.6rem .85rem;font-family:inherit;font-size:14px;color:var(--text);outline:none;transition:border-color .2s}
+.form-input:focus{border-color:var(--accent2);background:var(--bg2)}
+.form-input::placeholder{color:var(--muted)}
+.modal-footer{display:flex;justify-content:flex-end;gap:.75rem;padding:1.25rem 1.5rem;border-top:1px solid var(--border)}
+.btn-cancel{display:inline-flex;align-items:center;background:none;border:1px solid var(--border);border-radius:var(--radius-sm);padding:.65rem 1rem;font-family:inherit;font-size:14px;font-weight:500;color:var(--muted);cursor:pointer;transition:all .18s}
+.btn-cancel:hover{background:var(--bg3);color:var(--text)}
+.category-pills{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.25rem}
+.cat-pill{padding:.35rem .75rem;border-radius:20px;border:1px solid var(--border);font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;background:var(--bg);color:var(--muted)}
+.cat-pill:hover{border-color:var(--accent2);color:var(--accent2)}
+.cat-pill.selected{background:var(--accent2);border-color:var(--accent2);color:#fff}
+
+/* PROGRESS BAR */
+.progress-section{margin-bottom:1.75rem;background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:1.25rem 1.5rem}
+.progress-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.progress-title{font-size:14px;font-weight:600;color:var(--text)}
+.progress-pct{font-size:13px;color:var(--muted)}
+.progress-bar{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+.progress-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--accent2));transition:width .6s ease}
+.progress-legend{display:flex;gap:1.5rem;margin-top:.85rem}
+.prog-leg{display:flex;align-items:center;gap:.4rem;font-size:12px;color:var(--muted)}
+.prog-dot{width:8px;height:8px;border-radius:50%}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--accent);color:#fff;padding:.75rem 1.25rem;border-radius:var(--radius-sm);font-size:14px;font-weight:500;z-index:300;opacity:0;transform:translateY(8px);transition:all .25s;pointer-events:none}
+.toast.show{opacity:1;transform:translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon">💹</div>
+    <span class="logo-name">Rende Mais</span>
+  </div>
+  <div class="sidebar-user">
+    <div class="avatar">US</div>
+    <div class="user-info">
+      <div class="name">Usuário</div>
+      <div class="role">Conta pessoal</div>
+    </div>
+    <svg width="14" height="14" fill="none" style="margin-left:auto;color:var(--muted)" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <nav class="sidebar-nav">
+    <div class="nav-section-label">Menu</div>
+    <a class="nav-item" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="3" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="3" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/><rect x="14" y="14" width="7" height="7" rx="1.5" stroke="currentColor" stroke-width="1.8"/></svg>
+      Início
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="currentColor" stroke-width="1.8"/><path d="M12 6v6l4 2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Contas a Receber
+    </a>
+    <a class="nav-item active" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><path d="M2 8h20M6 12h4M6 16h2M5 4h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5a1 1 0 011-1z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Contas a Pagar
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><path d="M3 3v18h18M7 16l4-4 4 4 4-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Plano de Aporte
+    </a>
+    <div class="nav-section-label" style="margin-top:.5rem">Relatórios</div>
+    <a class="nav-item" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><path d="M9 17H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v3M9 17l-2 4M15 17l2 4M3 21h18" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Extrato
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="1.8"/><path d="M12 8v4l3 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Histórico
+    </a>
+  </nav>
+  <div class="sidebar-bottom">
+    <a class="nav-item" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="currentColor" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="currentColor"/></svg>
+      Ajuda e Suporte
+    </a>
+    <a class="nav-item" href="#">
+      <svg class="icon" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M4 20c0-4 3.58-7 8-7s8 3 8 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      Configurações
+    </a>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="greeting">Olá, Usuário 👋</div>
+      <div class="date">Sábado, 10 de maio de 2026</div>
+    </div>
+    <div class="topbar-right">
+      <div class="search-box">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style="color:var(--muted);flex-shrink:0"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input placeholder="Pesquisar..." type="text">
+      </div>
+      <div class="icon-btn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <div class="notif-dot"></div>
+      </div>
+      <div class="icon-btn">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-2 2 2 2 0 01-2-2v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 01-2-2 2 2 0 012-2h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 012-2 2 2 0 012 2v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 012 2 2 2 0 01-2 2h-.09a1.65 1.65 0 00-1.51 1z" stroke="currentColor" stroke-width="1.8"/></svg>
+      </div>
+    </div>
+  </header>
+
+  <div class="page">
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <div>
+        <div class="page-title">Contas a Pagar</div>
+        <div class="page-subtitle">Gerencie e acompanhe todos os seus pagamentos</div>
+      </div>
+      <button class="btn-primary" onclick="openModal()">
+        <svg fill="none" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>
+        Nova Conta
+      </button>
+    </div>
+
+    <!-- SUMMARY CARDS -->
+    <div class="summary-grid" id="summaryGrid">
+      <!-- rendered by JS -->
+    </div>
+
+    <!-- PROGRESS BAR -->
+    <div class="progress-section">
+      <div class="progress-header">
+        <span class="progress-title">Progresso do mês — Maio 2026</span>
+        <span class="progress-pct" id="progressPct">0% pago</span>
+      </div>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      <div class="progress-legend">
+        <span class="prog-leg"><span class="prog-dot" style="background:var(--green)"></span>Pagas</span>
+        <span class="prog-leg"><span class="prog-dot" style="background:var(--amber)"></span>Pendentes</span>
+        <span class="prog-leg"><span class="prog-dot" style="background:var(--red)"></span>Vencidas</span>
+        <span class="prog-leg"><span class="prog-dot" style="background:var(--blue)"></span>Agendadas</span>
+      </div>
+    </div>
+
+    <!-- FILTERS -->
+    <div class="filters-bar">
+      <div class="filter-search">
+        <svg width="14" height="14" fill="none" viewBox="0 0 24 24" style="color:var(--muted);flex-shrink:0"><circle cx="11" cy="11" r="8" stroke="currentColor" stroke-width="2"/><path d="M21 21l-4.35-4.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input id="searchInput" placeholder="Buscar conta..." type="text" oninput="renderList()">
+      </div>
+      <select class="filter-select" id="statusFilter" onchange="renderList()">
+        <option value="">Todos os status</option>
+        <option value="pendente">Pendentes</option>
+        <option value="vencida">Vencidas</option>
+        <option value="paga">Pagas</option>
+        <option value="agendada">Agendadas</option>
+      </select>
+      <select class="filter-select" id="catFilter" onchange="renderList()">
+        <option value="">Todas as categorias</option>
+        <option value="Moradia">Moradia</option>
+        <option value="Saúde">Saúde</option>
+        <option value="Alimentação">Alimentação</option>
+        <option value="Transporte">Transporte</option>
+        <option value="Educação">Educação</option>
+        <option value="Lazer">Lazer</option>
+        <option value="Assinaturas">Assinaturas</option>
+        <option value="Outros">Outros</option>
+      </select>
+      <div class="filters-right">
+        <button class="btn-ghost" onclick="clearFilters()">
+          <svg fill="none" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Limpar
+        </button>
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="contas-table">
+      <div class="ct-header">
+        <div class="ct-col">Descrição</div>
+        <div class="ct-col">Vencimento</div>
+        <div class="ct-col">Categoria</div>
+        <div class="ct-col">Valor</div>
+        <div class="ct-col">Ações</div>
+      </div>
+      <div id="contasList"></div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="handleOverlayClick(event)">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">Nova Conta a Pagar</div>
+      <button class="modal-close" onclick="closeModal()">
+        <svg fill="none" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group full">
+          <label class="form-label">Descrição</label>
+          <input class="form-input" id="fDesc" placeholder="Ex: Aluguel, Internet..." type="text">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Valor (R$)</label>
+          <input class="form-input" id="fValor" placeholder="0,00" type="number" min="0" step="0.01">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Vencimento</label>
+          <input class="form-input" id="fData" type="date">
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Categoria</label>
+          <div class="category-pills" id="catPills">
+            <span class="cat-pill" data-cat="Moradia" onclick="selectCat(this)">🏠 Moradia</span>
+            <span class="cat-pill" data-cat="Saúde" onclick="selectCat(this)">🏥 Saúde</span>
+            <span class="cat-pill" data-cat="Alimentação" onclick="selectCat(this)">🍽️ Alimentação</span>
+            <span class="cat-pill" data-cat="Transporte" onclick="selectCat(this)">🚗 Transporte</span>
+            <span class="cat-pill" data-cat="Educação" onclick="selectCat(this)">📚 Educação</span>
+            <span class="cat-pill" data-cat="Lazer" onclick="selectCat(this)">🎉 Lazer</span>
+            <span class="cat-pill" data-cat="Assinaturas" onclick="selectCat(this)">📱 Assinaturas</span>
+            <span class="cat-pill" data-cat="Outros" onclick="selectCat(this)">📦 Outros</span>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label class="form-label">Status</label>
+          <select class="form-input" id="fStatus">
+            <option value="pendente">Pendente</option>
+            <option value="agendada">Agendada</option>
+            <option value="paga">Paga</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-primary" onclick="addConta()">
+        <svg fill="none" viewBox="0 0 24 24" width="15" height="15"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Salvar Conta
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const catEmojis = {
+  'Moradia':'🏠','Saúde':'🏥','Alimentação':'🍽️','Transporte':'🚗',
+  'Educação':'📚','Lazer':'🎉','Assinaturas':'📱','Outros':'📦'
+};
+const catColors = {
+  'Moradia':'#eff6ff','Saúde':'#fef2f2','Alimentação':'#fff7ed','Transporte':'#f0fdf4',
+  'Educação':'#fffbeb','Lazer':'#fdf4ff','Assinaturas':'#f0f9ff','Outros':'#f8fafc'
+};
+
+let contas = [
+  {id:1,desc:'Aluguel',valor:1800,data:'2026-05-10',cat:'Moradia',status:'vencida'},
+  {id:2,desc:'Plano de Saúde',valor:520,data:'2026-05-15',cat:'Saúde',status:'pendente'},
+  {id:3,desc:'Internet Fibra',valor:149.90,data:'2026-05-12',cat:'Assinaturas',status:'pendente'},
+  {id:4,desc:'Financiamento Carro',valor:1250,data:'2026-05-08',cat:'Transporte',status:'paga'},
+  {id:5,desc:'Faculdade EAD',valor:680,data:'2026-05-20',cat:'Educação',status:'agendada'},
+  {id:6,desc:'Supermercado',valor:890,data:'2026-05-05',cat:'Alimentação',status:'paga'},
+  {id:7,desc:'Streaming (Netflix+Spotify)',valor:89.80,data:'2026-05-28',cat:'Assinaturas',status:'agendada'},
+  {id:8,desc:'Academia',valor:120,data:'2026-05-07',cat:'Saúde',status:'vencida'},
+];
+let nextId = 9;
+let selectedCat = '';
+
+function fmt(v){return v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function fmtDate(d){const[y,m,dd]=d.split('-');return`${dd}/${m}/${y}`}
+function isVencida(d){return new Date(d+'T23:59:59') < new Date()}
+
+function statusInfo(s){
+  const map={
+    'vencida':{cls:'badge-vencida',label:'Vencida'},
+    'pendente':{cls:'badge-pendente',label:'Pendente'},
+    'paga':{cls:'badge-paga',label:'Paga'},
+    'agendada':{cls:'badge-agendada',label:'Agendada'},
+  };
+  return map[s]||map['pendente'];
+}
+
+function renderSummary(){
+  const total = contas.reduce((a,c)=>c.status!=='paga'?a+c.valor:a,0);
+  const vencidas = contas.filter(c=>c.status==='vencida').reduce((a,c)=>a+c.valor,0);
+  const avencer = contas.filter(c=>c.status==='pendente'||c.status==='agendada').reduce((a,c)=>a+c.valor,0);
+  const pagas = contas.filter(c=>c.status==='paga').reduce((a,c)=>a+c.valor,0);
+  const nVenc = contas.filter(c=>c.status==='vencida').length;
+  const nPend = contas.filter(c=>c.status==='pendente'||c.status==='agendada').length;
+  const nPagas = contas.filter(c=>c.status==='paga').length;
+
+  document.getElementById('summaryGrid').innerHTML=`
+    <div class="sum-card card-total">
+      <div class="card-icon">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z" stroke="#3b82f6" stroke-width="1.8"/><path d="M12 6v6l4 2" stroke="#3b82f6" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <div class="card-label">Total em Aberto</div>
+      <div class="card-value">${fmt(total)}</div>
+      <div class="card-sub">${contas.filter(c=>c.status!=='paga').length} contas pendentes</div>
+      <div class="card-accent"></div>
+    </div>
+    <div class="sum-card card-vencida">
+      <div class="card-icon">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" stroke="#ef4444" stroke-width="1.8"/><line x1="12" y1="9" x2="12" y2="13" stroke="#ef4444" stroke-width="1.8" stroke-linecap="round"/><circle cx="12" cy="17" r="1" fill="#ef4444"/></svg>
+      </div>
+      <div class="card-label">Vencidas</div>
+      <div class="card-value" style="color:var(--red)">${fmt(vencidas)}</div>
+      <div class="card-sub">${nVenc} conta${nVenc!==1?'s':''} em atraso</div>
+      <div class="card-accent"></div>
+    </div>
+    <div class="sum-card card-vencer">
+      <div class="card-icon">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" stroke="#f59e0b" stroke-width="1.8"/><path d="M12 8v4l3 3" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round"/></svg>
+      </div>
+      <div class="card-label">A Vencer</div>
+      <div class="card-value" style="color:var(--amber)">${fmt(avencer)}</div>
+      <div class="card-sub">${nPend} conta${nPend!==1?'s':''} a vencer</div>
+      <div class="card-accent"></div>
+    </div>
+    <div class="sum-card card-paga">
+      <div class="card-icon">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14" stroke="#10b981" stroke-width="1.8" stroke-linecap="round"/><polyline points="22 4 12 14.01 9 11.01" stroke="#10b981" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="card-label">Pagas este mês</div>
+      <div class="card-value" style="color:var(--green)">${fmt(pagas)}</div>
+      <div class="card-sub">${nPagas} conta${nPagas!==1?'s':''} quitada${nPagas!==1?'s':''}</div>
+      <div class="card-accent"></div>
+    </div>
+  `;
+
+  const totalAll = contas.reduce((a,c)=>a+c.valor,0);
+  const pct = totalAll>0?Math.round((pagas/totalAll)*100):0;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressPct').textContent=pct+'% pago';
+}
+
+function renderList(){
+  const search=document.getElementById('searchInput').value.toLowerCase();
+  const statusF=document.getElementById('statusFilter').value;
+  const catF=document.getElementById('catFilter').value;
+  let filtered=contas.filter(c=>{
+    const matchS=!search||c.desc.toLowerCase().includes(search)||c.cat.toLowerCase().includes(search);
+    const matchSt=!statusF||c.status===statusF;
+    const matchC=!catF||c.cat===catF;
+    return matchS&&matchSt&&matchC;
+  });
+
+  const el=document.getElementById('contasList');
+  if(!filtered.length){
+    el.innerHTML=`<div class="empty-state">
+      <svg fill="none" viewBox="0 0 24 24"><path d="M9 17H7a2 2 0 01-2-2V5a2 2 0 012-2h10a2 2 0 012 2v3" stroke="currentColor" stroke-width="1.5"/><path d="M13 21l-4 0M17 21l-2 0M3 21h18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <p>Nenhuma conta encontrada com esses filtros.</p>
+    </div>`;
+    return;
+  }
+
+  el.innerHTML=filtered.map(c=>{
+    const si=statusInfo(c.status);
+    const bg=catColors[c.cat]||'#f8fafc';
+    const em=catEmojis[c.cat]||'📦';
+    return`<div class="ct-row">
+      <div class="ct-nome">
+        <div class="ct-icon" style="background:${bg}">${em}</div>
+        <div class="ct-nome-text">
+          <div class="primary">${c.desc}</div>
+          <div class="secondary">${c.cat}</div>
+        </div>
+      </div>
+      <div class="ct-cell">${fmtDate(c.data)}</div>
+      <div class="ct-cell"><span style="font-size:12px;color:var(--muted)">${c.cat}</span></div>
+      <div class="ct-cell ct-valor">${fmt(c.valor)}</div>
+      <div class="ct-actions">
+        <span class="badge ${si.cls}"><span class="badge-dot"></span>${si.label}</span>
+        ${c.status!=='paga'?`<button class="act-btn pay" title="Marcar como paga" onclick="marcarPaga(${c.id})">
+          <svg fill="none" viewBox="0 0 24 24"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>`:''}
+        <button class="act-btn del" title="Excluir" onclick="deletar(${c.id})">
+          <svg fill="none" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function marcarPaga(id){
+  const c=contas.find(x=>x.id===id);
+  if(c){c.status='paga';toast('✅ '+c.desc+' marcada como paga!');renderSummary();renderList();}
+}
+function deletar(id){
+  const c=contas.find(x=>x.id===id);
+  if(c&&confirm('Remover "'+c.desc+'"?')){
+    contas=contas.filter(x=>x.id!==id);
+    toast('🗑️ Conta removida.');
+    renderSummary();renderList();
+  }
+}
+function clearFilters(){
+  document.getElementById('searchInput').value='';
+  document.getElementById('statusFilter').value='';
+  document.getElementById('catFilter').value='';
+  renderList();
+}
+
+function openModal(){
+  document.getElementById('fDesc').value='';
+  document.getElementById('fValor').value='';
+  document.getElementById('fData').value=new Date().toISOString().split('T')[0];
+  document.getElementById('fStatus').value='pendente';
+  selectedCat='';
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('selected'));
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal(){document.getElementById('modalOverlay').classList.remove('open');}
+function handleOverlayClick(e){if(e.target===document.getElementById('modalOverlay'))closeModal();}
+function selectCat(el){
+  document.querySelectorAll('.cat-pill').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedCat=el.dataset.cat;
+}
+function addConta(){
+  const desc=document.getElementById('fDesc').value.trim();
+  const valor=parseFloat(document.getElementById('fValor').value);
+  const data=document.getElementById('fData').value;
+  const status=document.getElementById('fStatus').value;
+  if(!desc){alert('Informe a descrição.');return;}
+  if(!valor||valor<=0){alert('Informe um valor válido.');return;}
+  if(!data){alert('Informe a data de vencimento.');return;}
+  if(!selectedCat){alert('Selecione uma categoria.');return;}
+  contas.push({id:nextId++,desc,valor,data,cat:selectedCat,status});
+  closeModal();
+  toast('🎉 Conta adicionada com sucesso!');
+  renderSummary();renderList();
+}
+
+function toast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+
+renderSummary();
+renderList();
+</script>
+</body>
+</html>
